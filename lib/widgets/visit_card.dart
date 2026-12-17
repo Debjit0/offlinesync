@@ -18,76 +18,125 @@ class VisitCard extends StatelessWidget {
         ? 'Retry scheduled'
         : 'Pending';
     final color = visit.synced
-        ? const Color(0xff006653)
-        : const Color(0xff925000);
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    visit.shop,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+        ? const Color(0xff53695b)
+        : const Color(0xff85551c);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            visit.shop,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          TimeOfDay.fromDateTime(visit.time).format(context),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(visit.outcome),
+                    if (visit.note.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          visit.note,
+                          style: const TextStyle(
+                            color: Color(0xff60645d),
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Icon(
+                          visit.synced
+                              ? Icons.done
+                              : active
+                              ? Icons.sync
+                              : Icons.schedule,
+                          size: 15,
+                          color: color,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            status,
+                            style: TextStyle(fontSize: 13, color: color),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (visit.photoPath != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 14),
+                  child: InkWell(
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (dialog) => Dialog(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: CloseButton(
+                                onPressed: () => Navigator.pop(dialog),
+                              ),
+                            ),
+                            Flexible(
+                              child: InteractiveViewer(
+                                child: Image.file(
+                                  File(visit.photoPath!),
+                                  errorBuilder: (_, _, _) =>
+                                      const Text('Photo unavailable'),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        File(visit.photoPath!),
+                        semanticLabel: 'View photo of ${visit.shop}',
+                        width: 66,
+                        height: 78,
+                        cacheWidth: 240,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),
-                Text(TimeOfDay.fromDateTime(visit.time).format(context)),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              visit.outcome,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            if (visit.note.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(visit.note),
-              ),
-            if (visit.photoPath != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.file(
-                    File(visit.photoPath!),
-                    height: 150,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const Text('Photo unavailable'),
-                  ),
-                ),
-              ),
-            const Divider(height: 24),
-            Row(
-              children: [
-                Icon(
-                  visit.synced ? Icons.cloud_done_outlined : Icons.sync,
-                  size: 18,
-                  color: color,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    status,
-                    style: TextStyle(color: color, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        const Divider(height: 1),
+      ],
     );
   }
 }

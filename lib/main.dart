@@ -12,15 +12,44 @@ void main() {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xff006653),
-          primary: const Color(0xff006653),
+          seedColor: const Color(0xff315945),
+          primary: const Color(0xff315945),
           surface: Colors.white,
         ),
-        scaffoldBackgroundColor: const Color(0xfff4f6f3),
+        scaffoldBackgroundColor: const Color(0xfffaf9f5),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xfffaf9f5),
+          surfaceTintColor: Colors.transparent,
+          centerTitle: false,
+          titleTextStyle: TextStyle(
+            color: Color(0xff222c25),
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        dividerColor: const Color(0xffdedfd7),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
         inputDecorationTheme: const InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
-          border: OutlineInputBorder(),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(10)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderSide: BorderSide(color: Color(0xffc9cdc5)),
+          ),
         ),
       ),
       home: const Startup(),

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bloc/today/today_bloc.dart';
-import '../models/visit.dart';
+
 import '../repositories/visits.dart';
 import '../widgets/visit_card.dart';
 import 'log_visit.dart';
@@ -58,121 +58,124 @@ class _TodayViewState extends State<_TodayView> {
       final bloc = context.read<TodayBloc>();
       final rows = state.visits;
       final count = rows.where((v) => v.synced).length;
+      final pending = rows.length - count;
+      final theme = Theme.of(context);
+      final green = theme.colorScheme.primary;
+      final date = MaterialLocalizations.of(context)
+          .formatFullDate(state.date ?? DateTime.now());
       return Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          leading: const Icon(Icons.storefront_outlined),
-          titleSpacing: 0,
-          title: const Text(
-            'Fieldnotes',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Center(
-                child: Text(
-                  state.online ? 'Online' : 'Offline',
-                  style: TextStyle(
-                    color: state.online ? Colors.green : Colors.deepOrange,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: const Color(0xff074f46),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          MaterialLocalizations.of(context)
-                              .formatFullDate(state.date ?? DateTime.now()),
-                          style: const TextStyle(color: Color(0xffbcdfd4)),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          "Today's visits",
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Fieldnotes',
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
+                            color: green,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 20),
-                        Text(
-                          '${rows.length} logged   ·   $count synced',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        LinearProgressIndicator(
-                          value: rows.isEmpty ? 0 : count / rows.length,
-                          color: const Color(0xffc1f59c),
-                          backgroundColor: Colors.white24,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const Card(
-                    elevation: 0,
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Text(
-                        'Tester note: Turn off Wi-Fi and mobile data to try offline mode. Fieldnotes listens for connectivity changes and will resume syncing when a network is available.',
                       ),
+                      Icon(
+                        state.online
+                            ? Icons.cloud_done_outlined
+                            : Icons.cloud_off_outlined,
+                        size: 17,
+                        color: state.online ? green : const Color(0xff85551c),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        state.online ? 'Online' : 'Offline',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      IconButton(
+                        tooltip: 'How to test offline sync',
+                        icon: const Icon(Icons.info_outline, size: 20),
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (dialog) => AlertDialog(
+                            title: const Text('Try offline sync'),
+                            content: const Text(
+                              'Turn off Wi-Fi and mobile data, then log a visit. It’ll show up as Pending.\n\nTurn either connection back on. Fieldnotes uses connectivity_plus to listen for network changes and resume syncing automatically.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog),
+                                child: const Text('Got it'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    date,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xff63695f),
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Today’s visits",
+                    style: TextStyle(
+                      fontFamily: theme.platform == TargetPlatform.android
+                          ? 'serif'
+                          : 'Georgia',
+                      fontSize: 34,
+                      letterSpacing: -0.8,
+                      color: const Color(0xff202c24),
+                    ),
+                  ),
+                  if (rows.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      "${rows.length} ${rows.length == 1 ? 'visit' : 'visits'}  ·  ${pending == 0 ? 'All synced' : '$pending waiting to sync'}",
+                      style: TextStyle(color: green),
+                    ),
+                  ],
+                  const SizedBox(height: 22),
+                  const Divider(height: 1),
                   if (state.error)
-                    const Text('Local storage unavailable. Retrying…'),
-                  if (!state.online)
                     const Padding(
-                      padding: EdgeInsets.only(bottom: 16),
-                      child: Text(
-                        'Offline. Visits are saved on this device and will sync when a network is available.',
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Text('Can’t load visits right now. Trying again…'),
+                    )
+                  else if (state.loading)
+                    const LinearProgressIndicator()
+                  else if (rows.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 46),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'No visits yet',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'After your first stop, tap “Log a visit” to add it here.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: const Color(0xff62675e),
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  if (state.loading)
-                    const Center(child: CircularProgressIndicator()),
-                  if (!state.loading && rows.isEmpty)
-                    const Column(
-                      children: [
-                        SizedBox(height: 48),
-                        Icon(
-                          Icons.assignment_outlined,
-                          size: 54,
-                          color: Color(0xff006653),
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'No visits yet today',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text('Log your first stop to see it here.'),
-                      ],
-                    ),
-                  for (final Visit visit in rows)
+                  for (final visit in rows)
                     VisitCard(visit, state.syncingId == visit.id),
                 ],
               ),
@@ -180,16 +183,30 @@ class _TodayViewState extends State<_TodayView> {
           ),
         ),
         bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(54),
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!state.online)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(22, 8, 22, 0),
+                  child: Text(
+                    'Visits stay on your phone until you reconnect.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
+                  child: FilledButton.icon(
+                    onPressed: () => add(bloc),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Log a visit'),
+                  ),
+                ),
               ),
-              onPressed: () => add(bloc),
-              icon: const Icon(Icons.add),
-              label: const Text('Log a visit'),
-            ),
+            ],
           ),
         ),
       );

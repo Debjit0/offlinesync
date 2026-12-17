@@ -74,35 +74,13 @@ class _LogVisitState extends State<LogVisit> {
                     textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(
                       labelText: 'Shop name',
-                      prefixIcon: Icon(Icons.storefront_outlined),
+                      hintText: "Enter the shop’s name",
                     ),
                     onChanged: (s) => shop = s,
                     validator: (s) => s == null || s.trim().isEmpty
                         ? 'Enter a shop name'
                         : null,
                   ),
-                  const SizedBox(height: 18),
-                  OutlinedButton.icon(
-                    onPressed: saving ? null : choosePhoto,
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    label: Text(
-                      photo == null
-                          ? 'Add shop-front photo'
-                          : 'Retake shop-front photo',
-                    ),
-                  ),
-                  if (photo != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Image.file(
-                          File(photo!.path),
-                          height: 180,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
                   const SizedBox(height: 24),
                   DropdownButtonFormField<String>(
                     decoration: const InputDecoration(labelText: 'Outcome'),
@@ -123,22 +101,47 @@ class _LogVisitState extends State<LogVisit> {
                     decoration: const InputDecoration(
                       labelText: 'Note (optional)',
                       alignLabelWithHint: true,
+                      hintText: "Anything to remember for next time?",
                     ),
-                    maxLines: 4,
+                    maxLines: 3,
                     onChanged: (s) => note = s,
                   ),
-                  const SizedBox(height: 28),
-                  FilledButton.icon(
+                  const SizedBox(height: 18),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: saving ? null : choosePhoto,
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: Text(
+                        photo == null ? 'Add shop photo' : 'Retake shop photo',
+                      ),
+                    ),
+                  ),
+                  if (photo != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.file(
+                          File(photo!.path),
+                          height: 180,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 24),
+                  FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(54),
                     ),
                     onPressed: saving ? null : submit,
-                    icon: const Icon(Icons.check),
-                    label: Text(saving ? 'Saving…' : 'Save visit'),
+
+                    child: Text(saving ? 'Saving…' : 'Save visit'),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Saved on this device, even offline.',
+                  Text(
+                    'You can save this visit offline.',
+                    style: Theme.of(context).textTheme.bodySmall,
                     textAlign: TextAlign.center,
                   ),
                 ],
