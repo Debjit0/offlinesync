@@ -51,9 +51,3 @@ flutter test
 ```
 
 The tests cover form validation and sync retry behavior, including persistence through a restart and duplicate protection when sync runs overlap.
-
-## A couple of known edges
-
-The endpoint is in memory, so “Synced” is only an acknowledgment from the demo stub and disappears when the app process ends. Connectivity status can say connected while the internet is unreachable, so actual upload errors are still handled by the retry worker. Background sync is not scheduled while the app is closed.
-
-If I had another pass, I’d point the worker at a small idempotent API and add background scheduling. That would let us verify recovery across both network outages and app restarts against a durable server.
