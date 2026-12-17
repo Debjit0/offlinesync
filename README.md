@@ -2,7 +2,7 @@
 
 A small Flutter app for the very normal field-agent problem of visiting shops all day and losing signal halfway through. Log what happened, keep it on the phone, and let sync catch up when the network comes back.
 
-[▶ Watch the Fieldnotes demo (1 min 35 sec, MP4)](docs/fieldnotes-demo.mp4)
+[▶ Watch the Fieldnotes demo on Google Drive](https://drive.google.com/file/d/1O6YfDN9NGy8vw0fHHMm5PsBhM7NRPHfb/view?usp=sharing)
 
 ## Give it a go
 
